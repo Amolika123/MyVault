@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --color-vault-bg: #FFFFE3;
+  --color-sage: #8FAE8B;
+  --color-coral: #FFB5AB;
+  --color-purple: #B298E7;
+  --color-periwinkle: #C1BFFF;
+  --color-tx-high: #2E2A33;
+  --color-tx-mid: #6B6470;
+  --color-tx-low: #A099A6;
+
+  --font-space: var(--font-space-grotesk), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+:root {
+  --background: #FFFFE3;
+  --foreground: #2E2A33;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  background-color: #FFFFE3;
+  color: #2E2A33;
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+}
+
+/* Typography Helpers */
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+.font-code, code, pre, .font-mono {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+/* Glassmorphism Card Style */
+.glass-card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(46, 42, 51, 0.08);
+  box-shadow: 0 4px 24px -2px rgba(46, 42, 51, 0.03);
+}
+
+.glass-card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -4px rgba(46, 42, 51, 0.07);
+  border-color: rgba(46, 42, 51, 0.14);
+}
+
+/* Soft accent glow helpers */
+.glow-sage {
+  box-shadow: 0 0 30px -5px rgba(143, 174, 139, 0.35);
+}
+
+.glow-coral {
+  box-shadow: 0 0 30px -5px rgba(255, 181, 171, 0.4);
+}
+
+.glow-purple {
+  box-shadow: 0 0 30px -5px rgba(178, 152, 231, 0.35);
+}
+
+.glow-periwinkle {
+  box-shadow: 0 0 30px -5px rgba(193, 191, 255, 0.4);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FFFFE3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C1BFFF;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B298E7;
+}
+
+/* Konami Code Flourish Animation */
+@keyframes konami-flourish {
+  0% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(180deg) brightness(1.03); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.konami-active {
+  animation: konami-flourish 1.5s ease-in-out;
+}
+
+/* Print Styling */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+  }
+}
+
