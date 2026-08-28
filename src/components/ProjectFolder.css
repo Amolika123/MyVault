@@ -1,0 +1,249 @@
+/* ─────────────────────────────────────────────
+   Folder Main Wrapper
+───────────────────────────────────────────── */
+.project-folder-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+}
+
+/* Folder Icon Button Container */
+.folder-icon-btn {
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center center;
+  transition: transform 0.2s ease;
+  margin-bottom: 12px;
+}
+
+.folder-icon-btn:focus-visible {
+  outline: 2px solid var(--folder-color, #e8702a);
+  outline-offset: 6px;
+  border-radius: 14px;
+}
+
+/* ─────────────────────────────────────────────
+   Folder Shell & Graphic
+───────────────────────────────────────────── */
+.project-folder {
+  transition: all 0.2s ease-in;
+  filter: drop-shadow(0 0 0 rgba(232, 112, 42, 0));
+}
+
+/* Hover (closed) */
+.folder-icon-btn:hover .project-folder:not(.open) {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 8px 24px rgba(232, 112, 42, 0.4));
+}
+
+.folder-icon-btn:hover .project-folder:not(.open) .folder__front {
+  transform: skew(15deg) scaleY(0.6);
+}
+.folder-icon-btn:hover .project-folder:not(.open) .right {
+  transform: skew(-15deg) scaleY(0.6);
+}
+
+/* Open state flap */
+.project-folder.open {
+  transform: translateY(-4px);
+}
+.project-folder.open .folder__front {
+  transform: skew(15deg) scaleY(0.6);
+}
+.project-folder.open .right {
+  transform: skew(-15deg) scaleY(0.6);
+}
+
+/* Folder Back Body */
+.folder__back {
+  position: relative;
+  width: 130px;
+  height: 104px;
+  background: var(--folder-back-color, #c55d1e);
+  border-radius: 0 14px 14px 14px;
+}
+
+.folder__back::after {
+  position: absolute;
+  z-index: 0;
+  bottom: 98%;
+  left: 0;
+  content: '';
+  width: 40px;
+  height: 14px;
+  background: var(--folder-back-color, #c55d1e);
+  border-radius: 7px 7px 0 0;
+}
+
+/* Folder Front Flap */
+.folder__front {
+  position: absolute;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  background: var(--folder-color, #e8702a);
+  border-radius: 6px 14px 14px 14px;
+  transform-origin: bottom;
+  transition: all 0.3s ease-in-out;
+}
+
+/* ─────────────────────────────────────────────
+   Folder Label (below folder icon)
+───────────────────────────────────────────── */
+.folder-label,
+.folder-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.folder-title {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: #f4f0ea;
+  letter-spacing: -0.3px;
+}
+
+.folder-tap {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #e8702a;
+  letter-spacing: 1px;
+  animation: tapPulse 2s ease-in-out infinite;
+}
+
+@keyframes tapPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* ─────────────────────────────────────────────
+   Project Cards Row (renders ABOVE folder)
+───────────────────────────────────────────── */
+.project-cards-row {
+  margin-bottom: 48px;
+  margin-top: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1100px;
+  animation: fadeInSlideDown 0.3s ease-out forwards;
+}
+
+@keyframes fadeInSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.project-card-flat {
+  background: #f4f0ea;
+  border-radius: 14px;
+  padding: 24px 20px;
+  width: 220px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.project-card-flat:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 34px rgba(232, 112, 42, 0.25);
+}
+
+.project-card-flat:nth-child(2) { background: #ece6dc; }
+.project-card-flat:nth-child(3) { background: #efe9df; }
+.project-card-flat:nth-child(4) { background: #ffffff; }
+
+.paper-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: #2e2a33;
+  line-height: 1.25;
+}
+
+.paper-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.paper-status.live {
+  color: #e8702a;
+  border: 1px solid #e8702a;
+}
+
+.paper-status.in-progress {
+  color: #7a7580;
+  border: 1px solid #a099a6;
+}
+
+.paper-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.paper-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e8702a;
+  text-decoration: none;
+}
+
+.paper-link.demo-link {
+  color: #d25f1b;
+  font-weight: 700;
+}
+
+.paper-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .project-cards-row {
+    flex-direction: column;
+    align-items: center;
+  }
+  .project-card-flat {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Reduced Motion
+───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .folder-tap { animation: none; }
+  .project-cards-row { animation: none; }
+  .project-card-flat,
+  .folder__front,
+  .right { transition: none; }
+}

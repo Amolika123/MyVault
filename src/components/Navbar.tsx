@@ -31,6 +31,7 @@ export default function Navbar({ onToggleTerminal }: NavbarProps) {
     { label: "Skills", href: "#skills" },
     { label: "Projects", href: "#projects" },
     { label: "Live Demos", href: "#live-demos" },
+    { label: "Lithos Hero", href: "/lithos" },
     { label: "Achievements", href: "#achievements" },
     { label: "Resume", href: "#resume" },
   ];
