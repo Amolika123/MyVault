@@ -113,14 +113,17 @@
 
 .folder-tap {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: #e8702a;
-  letter-spacing: 1px;
-  animation: tapPulse 2s ease-in-out infinite;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffad73;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  text-shadow: 0 1px 8px rgba(232, 112, 42, 0.85);
+  animation: tapPulse 1.8s ease-in-out infinite;
 }
 
 @keyframes tapPulse {
-  0%, 100% { opacity: 0.55; }
+  0%, 100% { opacity: 0.82; }
   50% { opacity: 1; }
 }
 
