@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Vault - Amolika Saha Portfolio
 
-## Getting Started
+A personal portfolio for Amolika Saha, an AI/ML engineering student and builder of RAG, agentic AI, and full-stack AI applications.
 
-First, run the development server:
+The site features an interactive dark visual theme, project showcases, achievements, education, leadership experience, and a live portfolio experience.
+
+## Highlights
+
+- RAG-based fake news detector with 85% accuracy across 2,000 articles
+- Agentic healthcare assistant with OCR, dosage checks, and safety rules
+- NutrInspect food analysis powered by multimodal AI
+- Student project tracking dashboard
+- Interactive spotlight reveal and animated project presentation
+- Responsive navigation and mobile layout
+
+## Featured Projects
+
+| Project | Description | Technology |
+| --- | --- | --- |
+| [RAG Fake News Detector](https://github.com/Amolika123/Rag_Based_Fake_News_Detector) | Offline article credibility analysis using retrieval and vector similarity | LangChain, Ollama, ChromaDB, Python |
+| [Agentic Pharmacy System](https://github.com/Amolika123/Agentic-AI-Pharmacy-System) | Conversational medicine assistant with OCR and automated safety checks | FastAPI, React, Groq Vision, LLM APIs |
+| [NutrInspect](https://github.com/Amolika123/NutrInspect) | AI dietary analysis from food photographs | Next.js, TypeScript, Gemini API |
+| [Student Project Tracker](https://github.com/Amolika123/student_project_tracker) | Academic team milestone and project management dashboard | Flask, MySQL, Python |
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Framer Motion
+- Lucide React
+- Canvas Confetti
+
+## Routes
+
+- `/` - Main interactive portfolio
+- `/lithos` - Lithos presentation view
+- `/v1` - Earlier portfolio version
+
+## Local Development
+
+Requirements:
+
+- Node.js 20 or newer
+- npm
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev    # Start the development server
+npm run build  # Create a production build
+npm run start  # Run the production server
+npm run lint   # Run ESLint
+```
 
-## Learn More
+## Contact
 
-To learn more about Next.js, take a look at the following resources:
+- GitHub: [Amolika123](https://github.com/Amolika123)
+- LinkedIn: [Amolika Saha](https://linkedin.com/in/amolika-saha-11191133a)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
