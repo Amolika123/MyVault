@@ -53,7 +53,7 @@ export default function Hero() {
             <h1 className="font-heading font-extrabold text-4xl sm:text-6xl md:text-7xl text-[#2E2A33] tracking-tight leading-[1.1]">
               Hello. I'm <span className="text-[#2E2A33]">Amolika Saha</span>.
             </h1>
-            <p className="font-heading text-2xl sm:text-4xl md:text-5xl font-semibold bg-gradient-to-r from-[#2E2A33] via-[#6B6470] to-[#8FAE8B] bg-clip-text text-transparent">
+            <p className="font-heading text-2xl sm:text-4xl md:text-5xl font-semibold eased-gradient-text-vault">
               AI systems engineer in the making.
             </p>
           </motion.div>
@@ -64,11 +64,11 @@ export default function Hero() {
             className="text-base sm:text-lg text-[#6B6470] max-w-2xl leading-relaxed font-sans"
           >
             Third-year B.E. AIML student building intelligent software—from a{" "}
-            <span className="font-medium text-[#2E2A33] bg-[#8FAE8B]/20 px-1.5 py-0.5 rounded">
+            <span className="text-highlight font-medium text-[#2E2A33] bg-[#8FAE8B]/20">
               RAG-based fake news detector
             </span>{" "}
             with 85% model accuracy to an{" "}
-            <span className="font-medium text-[#2E2A33] bg-[#B298E7]/20 px-1.5 py-0.5 rounded">
+            <span className="text-highlight font-medium text-[#2E2A33] bg-[#B298E7]/20">
               agentic pharmacy system
             </span>{" "}
             with safety validation pipelines.
@@ -78,18 +78,18 @@ export default function Hero() {
           <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href="#projects"
-              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#C1BFFF] hover:bg-[#B298E7] text-[#2E2A33] font-semibold text-sm shadow-sm transition-all duration-200 hover:scale-[1.02] border border-[#2E2A33]/10"
+              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#C1BFFF] hover:bg-[#B298E7] text-[#2E2A33] font-semibold text-sm transition-transform duration-200 hover:scale-[1.02] border border-[#2E2A33]/10 whitespace-nowrap shrink-0"
             >
-              <Code2 className="w-4 h-4" />
+              <Code2 className="w-4 h-4 shrink-0" />
               Explore projects
-              <ArrowDownRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition-transform" />
+              <ArrowDownRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition-transform" />
             </a>
 
             <a
               href="#live-demos"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/70 hover:bg-white text-[#2E2A33] font-semibold text-sm border border-[#2E2A33]/10 shadow-sm backdrop-blur-md transition-all duration-200 hover:border-[#FFB5AB]"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/70 hover:bg-white text-[#2E2A33] font-semibold text-sm border border-[#2E2A33]/10 backdrop-blur-md transition-colors duration-200 hover:border-[#FFB5AB] whitespace-nowrap shrink-0"
             >
-              <Play className="w-3.5 h-3.5 fill-[#2E2A33]" />
+              <Play className="w-3.5 h-3.5 fill-[#2E2A33] shrink-0" />
               Try live demos
             </a>
           </motion.div>
@@ -105,14 +105,14 @@ export default function Hero() {
                 className="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between"
               >
                 <div>
-                  <span className="font-mono text-[11px] text-[#A099A6] uppercase tracking-wider block">
+                  <span className="font-mono text-xs text-[#6B6470] uppercase tracking-wider block">
                     {stat.label}
                   </span>
                   <span className="font-heading font-bold text-2xl sm:text-3xl text-[#2E2A33] mt-1 block">
                     {stat.value}
                   </span>
                 </div>
-                <span className="text-xs text-[#6B6470] mt-2 font-sans border-t border-[#2E2A33]/[0.05] pt-2">
+                <span className="text-xs text-[#6B6470] mt-2 font-sans pt-1">
                   {stat.note}
                 </span>
               </div>

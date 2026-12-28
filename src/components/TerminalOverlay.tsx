@@ -103,7 +103,7 @@ export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProp
       default:
         newHistory.push({
           type: "error",
-          text: `Command not recognized: '${cmd}'. Type 'help' for command list.`,
+          text: `ERROR: Command not recognized: '${cmd}'. Type 'help' for command list.`,
         });
         break;
     }
@@ -179,7 +179,7 @@ export default function TerminalOverlay({ isOpen, onClose }: TerminalOverlayProp
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="type command (e.g. 'help', 'hire')..."
-              className="w-full bg-transparent text-xs font-mono text-[#FFFFE3] focus:outline-none placeholder:text-[#6B6470]"
+              className="w-full bg-transparent text-xs font-mono text-[#FFFFE3] placeholder:text-[#807887] rounded px-1"
             />
             <button type="submit" aria-label="Submit command" className="text-[#8FAE8B] hover:text-[#C1BFFF]">
               <CornerDownLeft className="w-4 h-4" />

@@ -18,7 +18,7 @@ export default function V1Page() {
   const [terminalOpen, setTerminalOpen] = useState(false);
 
   return (
-    <main className="relative min-h-screen selection:bg-[#C1BFFF]/40 selection:text-[#2E2A33]">
+    <main className="vault-theme relative min-h-svh overflow-x-clip selection:bg-[#C1BFFF]/40 selection:text-[#2E2A33]">
       {/* 1. Boot sequence on first load (sessionStorage checked inside) */}
       <BootSequence />
 

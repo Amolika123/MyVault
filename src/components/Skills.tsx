@@ -93,7 +93,7 @@ export default function Skills() {
 
         {/* Knowledge Graph Container */}
         <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4 overflow-hidden relative">
-          <div className="flex items-center justify-between border-b border-[#2E2A33]/[0.06] pb-4">
+          <div className="flex items-center justify-between pb-2">
             <div className="flex items-center gap-2 font-mono text-xs text-[#6B6470]">
               <Sparkles className="w-4 h-4 text-[#B298E7]" />
               <span>AI_KNOWLEDGE_GRAPH_V2</span>
@@ -116,9 +116,11 @@ export default function Skills() {
             <svg viewBox="0 0 520 360" className="w-full max-w-[620px] h-auto drop-shadow-sm select-none">
               <defs>
                 <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8FAE8B" stopOpacity="0.4" />
-                  <stop offset="50%" stopColor="#B298E7" stopOpacity="0.4" />
-                  <stop offset="100%" stopColor="#C1BFFF" stopOpacity="0.4" />
+                  <stop offset="0%" stopColor="#8FAE8B" stopOpacity="0.48" />
+                  <stop offset="28%" stopColor="#9DA7A8" stopOpacity="0.42" />
+                  <stop offset="52%" stopColor="#B298E7" stopOpacity="0.38" />
+                  <stop offset="76%" stopColor="#BAABEE" stopOpacity="0.38" />
+                  <stop offset="100%" stopColor="#C1BFFF" stopOpacity="0.44" />
                 </linearGradient>
               </defs>
 
@@ -172,7 +174,7 @@ export default function Skills() {
                     <text
                       y={isRoot ? 40 : isBranch ? 34 : 28}
                       textAnchor="middle"
-                      className={`font-mono text-[10px] sm:text-[11px] font-semibold fill-[#2E2A33] pointer-events-none ${
+                      className={`font-mono text-[11.5px] font-semibold fill-[#2E2A33] pointer-events-none ${
                         isSelected ? "font-bold underline" : ""
                       }`}
                     >

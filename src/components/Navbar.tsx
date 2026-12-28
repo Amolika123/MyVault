@@ -37,12 +37,12 @@ export default function Navbar({ onToggleTerminal }: NavbarProps) {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FFFFE3]/85 backdrop-blur-md border-b border-[#2E2A33]/[0.08] transition-all duration-300">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-[#FFFFE3]/85 backdrop-blur-md transition-colors duration-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Brand Logo */}
         <a
           href="#"
-          className="flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#8FAE8B] rounded-lg px-2 py-1"
+          className="flex items-center gap-2.5 group rounded-lg px-2 py-1 whitespace-nowrap shrink-0"
         >
           <span className="relative flex h-3 w-3">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8FAE8B] opacity-75"></span>
@@ -59,7 +59,7 @@ export default function Navbar({ onToggleTerminal }: NavbarProps) {
             <a
               key={link.label}
               href={link.href}
-              className="text-xs font-medium text-[#6B6470] hover:text-[#2E2A33] hover:bg-[#C1BFFF]/20 px-3 py-1.5 rounded-full transition-all duration-200"
+              className="text-xs font-medium text-[#6B6470] hover:text-[#2E2A33] hover:bg-[#C1BFFF]/20 px-3 py-1.5 rounded-full transition-colors duration-200 whitespace-nowrap shrink-0"
             >
               {link.label}
             </a>
@@ -88,13 +88,13 @@ export default function Navbar({ onToggleTerminal }: NavbarProps) {
             className="p-2 rounded-full border border-[#2E2A33]/[0.08] bg-white/60 text-[#2E2A33] hover:bg-[#B298E7]/30 hover:scale-105 transition-all duration-200 font-mono text-xs hidden sm:flex items-center gap-1.5 px-3"
           >
             <TerminalIcon className="w-3.5 h-3.5 text-[#2E2A33]" />
-            <span className="text-[11px] font-mono text-[#6B6470]">Ctrl+`</span>
+            <span className="text-xs font-mono text-[#6B6470]">Ctrl+`</span>
           </button>
 
           {/* Contact Button CTA */}
           <a
             href="#contact"
-            className="text-xs font-semibold px-4 py-2 rounded-full bg-[#C1BFFF] text-[#2E2A33] border border-[#2E2A33]/10 hover:bg-[#B298E7] hover:shadow-md transition-all duration-200"
+            className="text-xs font-semibold px-4 py-2 rounded-full bg-[#C1BFFF] text-[#2E2A33] border border-[#2E2A33]/10 hover:bg-[#B298E7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             Contact
           </a>

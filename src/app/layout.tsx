@@ -1,15 +1,9 @@
-import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
@@ -20,11 +14,55 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair-display",
+  subsets: ["latin"],
+  style: ["italic", "normal"],
+  display: "swap",
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://my-vault-portfolio.vercel.app";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0d0a08",
+};
+
 export const metadata: Metadata = {
-  title: "My Vault — Amolika Saha | AI Systems Engineer",
-  description: "Personal portfolio of Amolika Saha, B.E. AIML student. Featuring RAG-based fake news detector, agentic pharmacy system, NutrInspect, and interactive AI project demos.",
-  keywords: ["Amolika Saha", "AI Systems Engineer", "Machine Learning", "RAG", "Agentic AI", "Portfolio", "My Vault"],
-  authors: [{ name: "Amolika Saha" }],
+  metadataBase: new URL(siteUrl),
+  title: "Amolika Saha — AI & Machine Learning Portfolio",
+  description:
+    "Portfolio of Amolika Saha, B.E. AIML student. Featuring OreCast, NutrInspect, Agentic AI Pharmacy System, and RAG-based Fake News Detector.",
+  keywords: [
+    "Amolika Saha",
+    "Machine Learning",
+    "Deep Learning",
+    "Computer Vision",
+    "RAG",
+    "OreCast",
+    "NutrInspect",
+    "Portfolio",
+  ],
+  authors: [{ name: "Amolika Saha", url: "https://github.com/Amolika123" }],
+  creator: "Amolika Saha",
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "Amolika Saha",
+    title: "Amolika Saha — AI & Machine Learning Portfolio",
+    description:
+      "ML pipelines, deep learning, computer vision, and full-stack AI applications.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Amolika Saha — AI & Machine Learning Portfolio",
+    description:
+      "ML pipelines, deep learning, computer vision, and full-stack AI applications.",
+  },
 };
 
 export default function RootLayout({
@@ -35,12 +73,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} scroll-smooth`}
     >
-      <body className="bg-black text-white font-sans antialiased min-h-screen selection:bg-[#e8702a]/40 selection:text-white">
+      <body className="bg-[#0d0a08] text-[#f4eee7] font-sans antialiased min-h-svh selection:bg-[#e06a26]/35 selection:text-[#f4eee7]">
         {children}
       </body>
     </html>
   );
 }
-

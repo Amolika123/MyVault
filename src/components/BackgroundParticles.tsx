@@ -41,40 +41,51 @@ export default function BackgroundParticles() {
 
     window.addEventListener("resize", handleResize);
 
-    const particleCount = Math.min(Math.floor(width / 35), 35);
+    const particleCount = Math.min(Math.floor(width / 45), 24);
     const particles: Particle[] = [];
 
     for (let i = 0; i < particleCount; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 18 + 10,
+        radius: Math.random() * 28 + 18,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        alpha: Math.random() * 0.5 + 0.25,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.4 + 0.2,
       });
     }
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
       particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
+        if (!prefersReduced) {
+          p.x += p.vx;
+          p.y += p.vy;
 
-        if (p.x < -p.radius) p.x = width + p.radius;
-        if (p.x > width + p.radius) p.x = -p.radius;
-        if (p.y < -p.radius) p.y = height + p.radius;
-        if (p.y > height + p.radius) p.y = -p.radius;
+          if (p.x < -p.radius) p.x = width + p.radius;
+          if (p.x > width + p.radius) p.x = -p.radius;
+          if (p.y < -p.radius) p.y = height + p.radius;
+          if (p.y > height + p.radius) p.y = -p.radius;
+        }
+
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+        grad.addColorStop(0, p.color);
+        grad.addColorStop(0.55, p.color.replace(/[\d.]+\)$/, "0.14)"));
+        grad.addColorStop(1, p.color.replace(/[\d.]+\)$/, "0)"));
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
+        ctx.fillStyle = grad;
         ctx.fill();
       });
 
-      animationFrameId = requestAnimationFrame(render);
+      if (!prefersReduced) {
+        animationFrameId = requestAnimationFrame(render);
+      }
     };
 
     render();
@@ -88,8 +99,8 @@ export default function BackgroundParticles() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0 opacity-80"
-      style={{ filter: "blur(18px)" }}
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none z-0 opacity-85"
     />
   );
 }

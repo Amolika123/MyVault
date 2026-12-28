@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────
-   Folder Main Wrapper
+   Folder Main Wrapper (Unified Typography & Hue)
 ───────────────────────────────────────────── */
 .project-folder-wrap {
   display: flex;
@@ -10,35 +10,51 @@
   z-index: 10;
 }
 
-/* Folder Icon Button Container */
 .folder-icon-btn {
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
   transform-origin: center center;
-  transition: transform 0.2s ease;
-  margin-bottom: 12px;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-bottom: 14px;
 }
 
 .folder-icon-btn:focus-visible {
-  outline: 2px solid var(--folder-color, #e8702a);
+  outline: 2px solid var(--folder-color, #e06a26);
   outline-offset: 6px;
   border-radius: 14px;
 }
 
-/* ─────────────────────────────────────────────
-   Folder Shell & Graphic
-───────────────────────────────────────────── */
 .project-folder {
-  transition: all 0.2s ease-in;
-  filter: drop-shadow(0 0 0 rgba(232, 112, 42, 0));
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
-/* Hover (closed) */
+.project-folder::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 50% 60%,
+    rgba(224, 106, 38, 0.32) 0%,
+    rgba(224, 106, 38, 0.12) 48%,
+    rgba(224, 106, 38, 0) 78%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
 .folder-icon-btn:hover .project-folder:not(.open) {
-  transform: translateY(-6px);
-  filter: drop-shadow(0 8px 24px rgba(232, 112, 42, 0.4));
+  transform: translate3d(0, -5px, 0);
+}
+
+.folder-icon-btn:hover .project-folder:not(.open)::before {
+  opacity: 1;
 }
 
 .folder-icon-btn:hover .project-folder:not(.open) .folder__front {
@@ -48,9 +64,8 @@
   transform: skew(-15deg) scaleY(0.6);
 }
 
-/* Open state flap */
 .project-folder.open {
-  transform: translateY(-4px);
+  transform: translate3d(0, -4px, 0);
 }
 .project-folder.open .folder__front {
   transform: skew(15deg) scaleY(0.6);
@@ -59,12 +74,11 @@
   transform: skew(-15deg) scaleY(0.6);
 }
 
-/* Folder Back Body */
 .folder__back {
   position: relative;
   width: 130px;
   height: 104px;
-  background: var(--folder-back-color, #c55d1e);
+  background: var(--folder-back-color, #bc561c);
   border-radius: 0 14px 14px 14px;
 }
 
@@ -76,25 +90,23 @@
   content: '';
   width: 40px;
   height: 14px;
-  background: var(--folder-back-color, #c55d1e);
+  background: var(--folder-back-color, #bc561c);
   border-radius: 7px 7px 0 0;
 }
 
-/* Folder Front Flap */
 .folder__front {
   position: absolute;
   z-index: 3;
   width: 100%;
   height: 100%;
-  background: var(--folder-color, #e8702a);
+  background: var(--folder-color, #e06a26);
   border-radius: 6px 14px 14px 14px;
   transform-origin: bottom;
-  transition: all 0.3s ease-in-out;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
-/* ─────────────────────────────────────────────
-   Folder Label (below folder icon)
-───────────────────────────────────────────── */
+/* Folder Label — matches uniform type scale */
 .folder-label,
 .folder-meta {
   display: flex;
@@ -104,26 +116,25 @@
 }
 
 .folder-title {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  color: #f4f0ea;
-  letter-spacing: -0.3px;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.125rem; /* 18px = --type-subheading */
+  color: #f4eee7;
+  letter-spacing: -0.015em;
 }
 
 .folder-tap {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 18px;
-  font-weight: 800;
-  color: #ffad73;
-  letter-spacing: 1.5px;
-  line-height: 1;
-  text-shadow: 0 1px 8px rgba(232, 112, 42, 0.85);
-  animation: tapPulse 1.8s ease-in-out infinite;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem; /* 13px = --type-label */
+  font-weight: 500;
+  color: #f2b48a;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  animation: tapPulse 2.4s ease-in-out infinite;
 }
 
 @keyframes tapPulse {
-  0%, 100% { opacity: 0.82; }
+  0%, 100% { opacity: 0.72; }
   50% { opacity: 1; }
 }
 
@@ -131,102 +142,106 @@
    Project Cards Row (renders ABOVE folder)
 ───────────────────────────────────────────── */
 .project-cards-row {
-  margin-bottom: 48px;
+  margin-bottom: 44px;
   margin-top: 0;
   display: flex;
   flex-direction: row;
   justify-content: center;
   align-items: stretch;
-  gap: 20px;
+  gap: 18px;
   flex-wrap: wrap;
   width: 100%;
-  max-width: 1100px;
-  animation: fadeInSlideDown 0.3s ease-out forwards;
+  max-width: 1120px;
+  animation: fadeInSlideDown 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeInSlideDown {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translate3d(0, -10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .project-card-flat {
-  background: #f4f0ea;
-  border-radius: 14px;
-  padding: 24px 20px;
-  width: 220px;
-  min-height: 150px;
+  background: #f4eee7;
+  border-radius: 16px;
+  padding: 22px 20px;
+  width: 222px;
+  min-height: 158px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 12px 28px -8px rgba(18, 10, 5, 0.42);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .project-card-flat:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 34px rgba(232, 112, 42, 0.25);
+  transform: translate3d(0, -4px, 0);
 }
 
-.project-card-flat:nth-child(2) { background: #ece6dc; }
-.project-card-flat:nth-child(3) { background: #efe9df; }
-.project-card-flat:nth-child(4) { background: #ffffff; }
+.project-card-flat:nth-child(2) { background: #eee7de; }
+.project-card-flat:nth-child(3) { background: #f1ebe3; }
+.project-card-flat:nth-child(4) { background: #f8f4ef; }
 
 .paper-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  color: #2e2a33;
-  line-height: 1.25;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.125rem; /* 18px uniform subheading */
+  color: #211710;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
 }
 
 .paper-status {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.5px;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem; /* 13px uniform label */
+  font-weight: 500;
+  letter-spacing: 0.01em;
   width: fit-content;
+  white-space: nowrap;
   padding: 3px 10px;
-  border-radius: 12px;
+  border-radius: 9999px;
 }
 
 .paper-status.live {
-  color: #e8702a;
-  border: 1px solid #e8702a;
+  color: #a64612;
+  background-color: rgba(224, 106, 38, 0.14);
 }
 
 .paper-status.in-progress {
-  color: #7a7580;
-  border: 1px solid #a099a6;
+  color: #6b5749;
+  background-color: rgba(107, 87, 73, 0.12);
 }
 
 .paper-links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   margin-top: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .paper-link {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem; /* 13px uniform label */
   font-weight: 600;
-  color: #e8702a;
+  color: #b54e16;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .paper-link.demo-link {
-  color: #d25f1b;
-  font-weight: 700;
+  color: #8c390c;
 }
 
 .paper-link:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 900px) {
@@ -236,17 +251,20 @@
   }
   .project-card-flat {
     width: 100%;
-    max-width: 320px;
+    max-width: 340px;
   }
 }
 
-/* ─────────────────────────────────────────────
-   Reduced Motion
-───────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .folder-tap { animation: none; }
-  .project-cards-row { animation: none; }
+  .folder-tap,
+  .project-cards-row {
+    animation: none;
+  }
   .project-card-flat,
   .folder__front,
-  .right { transition: none; }
+  .right,
+  .project-folder,
+  .project-folder::before {
+    transition: none;
+  }
 }

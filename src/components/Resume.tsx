@@ -55,7 +55,7 @@ export default function Resume() {
             <div className="flex items-center gap-3 no-print">
               <button
                 onClick={handlePrint}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/80 hover:bg-white text-[#2E2A33] font-semibold text-xs border border-[#2E2A33]/15 shadow-sm transition-all hover:scale-105"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/80 hover:bg-white text-[#2E2A33] font-semibold text-xs border border-[#2E2A33]/15 transition-colors hover:scale-105 whitespace-nowrap shrink-0"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print
@@ -63,7 +63,7 @@ export default function Resume() {
 
               <button
                 onClick={handlePrint}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C1BFFF] hover:bg-[#B298E7] text-[#2E2A33] font-semibold text-xs shadow-sm transition-all hover:scale-105 border border-[#2E2A33]/10"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C1BFFF] hover:bg-[#B298E7] text-[#2E2A33] font-semibold text-xs transition-colors hover:scale-105 border border-[#2E2A33]/10 whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download PDF

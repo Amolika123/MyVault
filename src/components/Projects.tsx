@@ -54,7 +54,7 @@ export default function Projects() {
       metrics: "85% Accuracy on 2,000 articles",
       tech: ["LangChain", "Ollama (Llama 3.2)", "ChromaDB", "mxbai-embed-large", "Python"],
       github: "https://github.com/Amolika123/Rag_Based_Fake_News_Detector",
-      accent: "from-[#8FAE8B]/30 to-[#8FAE8B]/10",
+      accent: "eased-accent-sage",
     },
     {
       title: "Agentic Pharmacy System",
@@ -67,7 +67,7 @@ export default function Projects() {
       metrics: "FastAPI + Vision OCR Pipeline",
       tech: ["FastAPI", "React", "Groq Vision", "LLM APIs", "Tailwind CSS"],
       github: "https://github.com/Amolika123/Agentic-AI-Pharmacy-System",
-      accent: "from-[#B298E7]/30 to-[#B298E7]/10",
+      accent: "eased-accent-purple",
     },
     {
       title: "NutrInspect",
@@ -80,7 +80,7 @@ export default function Projects() {
       metrics: "Gemini Vision Multimodal API",
       tech: ["Next.js", "TypeScript", "Gemini API", "Tailwind CSS", "Framer Motion"],
       github: "https://github.com/Amolika123/NutrInspect",
-      accent: "from-[#FFB5AB]/30 to-[#FFB5AB]/10",
+      accent: "eased-accent-coral",
     },
     {
       title: "Student Project Tracker",
@@ -93,7 +93,7 @@ export default function Projects() {
       metrics: "CRUD Architecture",
       tech: ["Flask", "MySQL", "Python", "HTML5", "CSS3"],
       github: "https://github.com/Amolika123/student_project_tracker",
-      accent: "from-[#C1BFFF]/30 to-[#C1BFFF]/10",
+      accent: "eased-accent-periwinkle",
     },
   ];
 
@@ -131,7 +131,7 @@ export default function Projects() {
               >
                 {/* Top Subtle Gradient */}
                 <div
-                  className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${proj.accent}`}
+                  className={`absolute top-0 left-0 right-0 h-1.5 ${proj.accent}`}
                 />
 
                 <div className="space-y-4">
@@ -147,7 +147,7 @@ export default function Projects() {
                     </div>
 
                     <span
-                      className={`text-[11px] font-mono font-medium px-2.5 py-1 rounded-full border ${proj.statusColor}`}
+                      className={`text-xs font-mono font-medium px-2.5 py-1 rounded-full border ${proj.statusColor}`}
                     >
                       {proj.status}
                     </span>
@@ -165,13 +165,13 @@ export default function Projects() {
                   </div>
                 </div>
 
-                <div className="space-y-4 border-t border-[#2E2A33]/[0.06] pt-4">
+                <div className="space-y-4 pt-2">
                   {/* Tech Stack Pills */}
                   <div className="flex flex-wrap gap-1.5">
                     {proj.tech.map((t) => (
                       <span
                         key={t}
-                        className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#B298E7]/15 text-[#2E2A33] border border-[#B298E7]/30"
+                        className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#B298E7]/15 text-[#2E2A33] border border-[#B298E7]/30"
                       >
                         {t}
                       </span>
@@ -205,7 +205,7 @@ export default function Projects() {
         </div>
 
         {/* NESTED LIVE DEMOS BLOCK (id="live-demos") */}
-        <div id="live-demos" className="pt-10 space-y-8 border-t border-[#2E2A33]/10">
+        <div id="live-demos" className="pt-10 space-y-8">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-[#FFB5AB] animate-pulse" />
@@ -229,7 +229,7 @@ export default function Projects() {
                   <ShieldCheck className="w-4 h-4 text-[#8FAE8B]" />
                   RAG Fake News Detector Demo
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#8FAE8B]/20 text-[#2E2A33]">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#8FAE8B]/20 text-[#2E2A33]">
                   Llama 3.2 + RAG
                 </span>
               </div>
@@ -240,7 +240,7 @@ export default function Projects() {
                   value={newsInput}
                   onChange={(e) => setNewsInput(e.target.value)}
                   rows={3}
-                  className="w-full text-xs font-mono p-3 rounded-xl bg-white/80 border border-[#2E2A33]/10 focus:outline-none focus:ring-2 focus:ring-[#8FAE8B]"
+                  className="w-full text-xs font-mono p-3 rounded-xl bg-white/80 border border-[#2E2A33]/10 focus-visible:ring-2 focus-visible:ring-[#8FAE8B]"
                 />
               </div>
 
@@ -263,7 +263,7 @@ export default function Projects() {
                   <CheckCircle2 className="w-4 h-4 text-[#8FAE8B] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block">{newsResult}</span>
-                    <span className="text-[11px] text-[#6B6470] mt-0.5 block">
+                    <span className="text-xs text-[#6B6470] mt-0.5 block">
                       Cross-referenced against 2,000 verified news vectors in ChromaDB.
                     </span>
                   </div>
@@ -278,7 +278,7 @@ export default function Projects() {
                   <Pill className="w-4 h-4 text-[#B298E7]" />
                   Agentic Pharmacy Prescription Demo
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#B298E7]/20 text-[#2E2A33]">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#B298E7]/20 text-[#2E2A33]">
                   Vision OCR + Validation
                 </span>
               </div>
@@ -320,7 +320,7 @@ export default function Projects() {
                   <CheckCircle2 className="w-4 h-4 text-[#B298E7] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block">{pharmacyResult}</span>
-                    <span className="text-[11px] text-[#6B6470] mt-0.5 block">
+                    <span className="text-xs text-[#6B6470] mt-0.5 block">
                       Validated doctor credentials, dosage restrictions, and expiry dates.
                     </span>
                   </div>
@@ -335,7 +335,7 @@ export default function Projects() {
                   <Utensils className="w-4 h-4 text-[#FFB5AB]" />
                   NutrInspect Meal Inspector Demo
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FFB5AB]/20 text-[#2E2A33]">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#FFB5AB]/20 text-[#2E2A33]">
                   Gemini Vision API
                 </span>
               </div>
@@ -377,7 +377,7 @@ export default function Projects() {
                   <CheckCircle2 className="w-4 h-4 text-[#FFB5AB] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block">{foodResult}</span>
-                    <span className="text-[11px] text-[#6B6470] mt-0.5 block">
+                    <span className="text-xs text-[#6B6470] mt-0.5 block">
                       Macro breakdown: 42g Protein, 55g Carbs, 14g Fat.
                     </span>
                   </div>
@@ -392,7 +392,7 @@ export default function Projects() {
                   <FolderKanban className="w-4 h-4 text-[#C1BFFF]" />
                   Student Project Tracker Demo
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#C1BFFF]/20 text-[#2E2A33]">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#C1BFFF]/20 text-[#2E2A33]">
                   Flask + MySQL CRUD
                 </span>
               </div>
@@ -403,7 +403,7 @@ export default function Projects() {
                   type="text"
                   value={trackerName}
                   onChange={(e) => setTrackerName(e.target.value)}
-                  className="w-full text-xs font-mono p-2.5 rounded-xl bg-white/80 border border-[#2E2A33]/10 focus:outline-none focus:ring-2 focus:ring-[#C1BFFF]"
+                  className="w-full text-xs font-mono p-2.5 rounded-xl bg-white/80 border border-[#2E2A33]/10 focus-visible:ring-2 focus-visible:ring-[#C1BFFF]"
                 />
               </div>
 
@@ -426,7 +426,7 @@ export default function Projects() {
                   <CheckCircle2 className="w-4 h-4 text-[#C1BFFF] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block">{trackerResult}</span>
-                    <span className="text-[11px] text-[#6B6470] mt-0.5 block">
+                    <span className="text-xs text-[#6B6470] mt-0.5 block">
                       Saved into local MySQL database table `projects`.
                     </span>
                   </div>

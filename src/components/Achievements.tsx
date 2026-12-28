@@ -79,7 +79,7 @@ export default function Achievements() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full border ${item.accent}`}
+                      className={`text-xs font-mono font-medium px-2.5 py-0.5 rounded-full border ${item.accent}`}
                     >
                       {item.badge}
                     </span>

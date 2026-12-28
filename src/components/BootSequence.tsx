@@ -17,7 +17,7 @@ export default function BootSequence() {
       return;
     }
 
-    setVisible(true);
+    const showTimer = setTimeout(() => setVisible(true), 0);
 
     const initialLogs = [
       "Initializing AI systems...",
@@ -53,6 +53,7 @@ export default function BootSequence() {
     }, 120);
 
     return () => {
+      clearTimeout(showTimer);
       clearInterval(logInterval);
       clearInterval(progressInterval);
     };
@@ -115,8 +116,9 @@ export default function BootSequence() {
             </div>
             <div className="w-full h-2.5 bg-[#2E2A33] rounded-full overflow-hidden border border-[#6B6470]/30 p-0.5">
               <motion.div
-                className="h-full bg-gradient-to-r from-[#8FAE8B] via-[#B298E7] to-[#C1BFFF] rounded-full"
-                style={{ width: `${Math.min(progress, 100)}%` }}
+                className="h-full w-full eased-gradient-bar-vault rounded-full origin-left"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: Math.min(progress, 100) / 100 }}
                 transition={{ ease: "easeOut", duration: 0.1 }}
               />
             </div>

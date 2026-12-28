@@ -124,7 +124,7 @@ export default function Contact() {
                     href={item.href}
                     target={item.action === "external" ? "_blank" : undefined}
                     rel={item.action === "external" ? "noopener noreferrer" : undefined}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-full bg-[#C1BFFF] hover:bg-[#B298E7] text-[#2E2A33] font-semibold text-xs transition-all"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-full bg-[#C1BFFF] hover:bg-[#B298E7] text-[#2E2A33] font-semibold text-xs transition-colors whitespace-nowrap"
                   >
                     <span>Connect on {item.title}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

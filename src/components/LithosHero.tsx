@@ -1,30 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ProjectFolder from "./ProjectFolder";
 import {
   Menu,
   X,
-  ShieldCheck,
   Pill,
   Utensils,
-  FolderKanban,
-  CheckCircle2,
-  Play,
-  Sparkles,
-  Upload,
-  Send,
-  PlusCircle,
+  Satellite,
+  ShieldCheck,
   Download,
   Printer,
   Award,
   GraduationCap,
   Briefcase,
   Mail,
+  Phone,
   MapPin,
-  ExternalLink,
-  FileText,
-  Code2,
+  ArrowUpRight,
 } from "lucide-react";
 
 const BG_IMAGE_1 =
@@ -35,126 +27,190 @@ const BG_IMAGE_2 =
 
 const SPOTLIGHT_R = 260;
 
-
 function RevealLayer({ image }: { image: string }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const revealRef = useRef<HTMLDivElement | null>(null);
-  const mouseRef = useRef({ x: -999, y: -999 });
+  const targetRef = useRef({ x: -999, y: -999 });
   const smoothRef = useRef({ x: -999, y: -999 });
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
     const revealDiv = revealRef.current;
-    if (!canvas || !revealDiv) return;
+    if (!revealDiv) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const prefersReduced =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !window.matchMedia("(hover: hover)").matches;
+    if (prefersReduced) return;
 
-    const updateDimensions = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-
-    updateDimensions();
-    window.addEventListener("resize", updateDimensions);
-
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
+    const buildMask = (x: number, y: number) =>
+      `radial-gradient(circle ${SPOTLIGHT_R}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, ` +
+      `rgba(255,255,255,1) 0%, ` +
+      `rgba(255,255,255,0.96) 24%, ` +
+      `rgba(255,255,255,0.85) 42%, ` +
+      `rgba(255,255,255,0.67) 56%, ` +
+      `rgba(255,255,255,0.46) 68%, ` +
+      `rgba(255,255,255,0.27) 79%, ` +
+      `rgba(255,255,255,0.12) 88%, ` +
+      `rgba(255,255,255,0.03) 95%, ` +
+      `rgba(255,255,255,0) 100%)`;
 
     const loop = () => {
-      const mouse = mouseRef.current;
+      const target = targetRef.current;
       const smooth = smoothRef.current;
 
-      if (smooth.x === -999 && mouse.x !== -999) {
-        smooth.x = mouse.x;
-        smooth.y = mouse.y;
-      } else if (mouse.x !== -999) {
-        smooth.x += (mouse.x - smooth.x) * 0.1;
-        smooth.y += (mouse.y - smooth.y) * 0.1;
-      }
-
-      if (smooth.x === -999 || smooth.y === -999) {
-        revealDiv.style.maskImage = "none";
-        revealDiv.style.webkitMaskImage = "none";
+      if (smooth.x === -999 && target.x !== -999) {
+        smooth.x = target.x;
+        smooth.y = target.y;
       } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const grad = ctx.createRadialGradient(
-          smooth.x,
-          smooth.y,
-          0,
-          smooth.x,
-          smooth.y,
-          SPOTLIGHT_R
-        );
-
-        grad.addColorStop(0, "rgba(255, 255, 255, 1)");
-        grad.addColorStop(0.4, "rgba(255, 255, 255, 1)");
-        grad.addColorStop(0.6, "rgba(255, 255, 255, 0.75)");
-        grad.addColorStop(0.75, "rgba(255, 255, 255, 0.4)");
-        grad.addColorStop(0.88, "rgba(255, 255, 255, 0.12)");
-        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-        ctx.beginPath();
-        ctx.arc(smooth.x, smooth.y, SPOTLIGHT_R, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        const maskUrl = canvas.toDataURL();
-        const maskVal = `url(${maskUrl})`;
-        revealDiv.style.maskImage = maskVal;
-        revealDiv.style.webkitMaskImage = maskVal;
-        revealDiv.style.maskSize = "100% 100%";
-        (revealDiv.style as unknown as Record<string, string>).webkitMaskSize =
-          "100% 100%";
-        revealDiv.style.maskRepeat = "no-repeat";
-        (revealDiv.style as unknown as Record<string, string>).webkitMaskRepeat =
-          "no-repeat";
+        smooth.x += (target.x - smooth.x) * 0.14;
+        smooth.y += (target.y - smooth.y) * 0.14;
       }
 
-      rafRef.current = requestAnimationFrame(loop);
+      const maskVal = buildMask(smooth.x, smooth.y);
+      revealDiv.style.maskImage = maskVal;
+      revealDiv.style.webkitMaskImage = maskVal;
+      revealDiv.style.opacity = "1";
+
+      if (Math.abs(target.x - smooth.x) > 0.3 || Math.abs(target.y - smooth.y) > 0.3) {
+        rafRef.current = requestAnimationFrame(loop);
+      } else {
+        rafRef.current = null;
+      }
     };
 
-    rafRef.current = requestAnimationFrame(loop);
+    const handlePointerMove = (e: PointerEvent) => {
+      targetRef.current = { x: e.clientX, y: e.clientY };
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(loop);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      revealDiv.style.opacity = "0";
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.addEventListener("pointerleave", handlePointerLeave);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("resize", updateDimensions);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerleave", handlePointerLeave);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="fixed inset-0 pointer-events-none z-20"
-        style={{ display: "none" }}
-      />
-      <div
-        ref={revealRef}
-        className="fixed inset-0 bg-center bg-cover bg-no-repeat z-30 pointer-events-none will-change-transform"
-        style={{
-          backgroundImage: `url(${image})`,
-          maskImage: "none",
-          WebkitMaskImage: "none",
-        }}
-      />
-    </>
+    <div
+      ref={revealRef}
+      className="fixed inset-0 bg-center bg-cover bg-no-repeat z-30 pointer-events-none transition-opacity duration-300"
+      style={{
+        backgroundImage: `url(${image})`,
+        opacity: 0,
+        willChange: "opacity",
+      }}
+    />
   );
 }
 
 export default function LithosHero() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const navItems = [
+    { label: "About", href: "#hero" },
+    { label: "Skills", href: "#skills" },
+    { label: "Projects", href: "#projects" },
+    { label: "Achievements", href: "#achievements" },
+    { label: "Leadership", href: "#leadership" },
+    { label: "Resume", href: "#resume" },
+  ];
+
+  const projects = [
+    {
+      title: "Agentic AI Pharmacy System",
+      icon: Pill,
+      badge: "Live now",
+      badgeLive: true,
+      description:
+        "Conversational medicine ordering with OCR prescription reading, validation checks, and reliable backend healthcare workflows.",
+      demoUrl: "https://agentic-ai-pharmacy-system.vercel.app/",
+      githubUrl: "https://github.com/Amolika123/Agentic-AI-Pharmacy-System",
+    },
+    {
+      title: "NutrInspect",
+      icon: Utensils,
+      badge: "Live now",
+      badgeLive: true,
+      description:
+        "AI meal photo analyzer delivering automated nutritional breakdowns and healthier alternatives across 10+ food categories.",
+      demoUrl: "https://nutr-inspect.vercel.app/",
+      githubUrl: "https://github.com/Amolika123/NutrInspect",
+    },
+    {
+      title: "OreCast",
+      icon: Satellite,
+      badge: "On GitHub",
+      badgeLive: false,
+      description:
+        "Satellite intelligence ML pipeline combining Sentinel-2 imagery, SRTM elevation data, and Random Forest modelling to map manganese prospectivity.",
+      githubUrl: "https://github.com/Amolika123/OreCast",
+    },
+    {
+      title: "RAG-Based Fake News Detector",
+      icon: ShieldCheck,
+      badge: "On GitHub",
+      badgeLive: false,
+      description:
+        "Offline retrieval-augmented classification pipeline with semantic search in ChromaDB and Llama 3.2 via Ollama — 85% accuracy on 2,000 articles.",
+      githubUrl: "https://github.com/Amolika123/Rag_Based_Fake_News_Detector",
+    },
+  ];
+
+  const skillGroups = [
+    {
+      title: "Languages & Core ML",
+      items: [
+        "Python",
+        "Java",
+        "C++ (Basics)",
+        "Scikit-learn",
+        "TensorFlow",
+        "NumPy",
+        "Pandas",
+      ],
+    },
+    {
+      title: "Frameworks & Tools",
+      items: [
+        "Next.js",
+        "Firebase Genkit",
+        "Tailwind CSS",
+        "Google Earth Engine",
+        "Jupyter Notebook",
+        "VS Code",
+        "Git",
+        "GitHub",
+      ],
+    },
+    {
+      title: "AI & Research Areas",
+      items: [
+        "RAG Pipelines",
+        "LLM Integration",
+        "Vector Embeddings",
+        "Semantic Search",
+        "Computer Vision & OCR",
+        "Feature Engineering",
+        "Predictive Modelling",
+        "Deep Learning",
+      ],
+    },
+  ];
+
   const education = [
     {
-      institution: "AISSMS-College of Engineering, Pune",
-      degree: "Bachelor of Engineering (B.E.) in Artificial Intelligence & Machine Learning (AIML)",
+      institution: "AISSMS College of Engineering, Pune",
+      degree:
+        "B.E. in Artificial Intelligence & Machine Learning (AIML)",
       period: "2024 – 2028",
       score: "GPA: 9.10 / 10.0 (up to 4th semester)",
     },
@@ -176,17 +232,20 @@ export default function LithosHero() {
     {
       role: "Co-Head, Tattv Capital",
       period: "2026 – Present",
-      description: "Lead the newsletter department under Tattv, overseeing content planning and publishing for the department club.",
+      description:
+        "Lead the newsletter department under Tattv, overseeing content planning and publishing for the department club.",
     },
     {
       role: "Team Leader, Hackfusion 3.0",
       period: "2025",
-      description: "Led a team through a competitive 24-hour hackathon, coordinating task delegation and delivery.",
+      description:
+        "Led a team through a competitive 24-hour hackathon, coordinating task delegation and delivery.",
     },
     {
       role: "Team Leader, Adobe University Hackathon",
       period: "2026 – Present",
-      description: "Leading a team in Adobe's ongoing university-level hackathon.",
+      description:
+        "Leading a team in Adobe's ongoing university-level hackathon.",
     },
   ];
 
@@ -199,666 +258,462 @@ export default function LithosHero() {
     {
       title: "National Level Hackathon Kurukshetra 2025",
       subtitle: "24-Hour Hackathon, MIT ACSC, Pune",
-      tag: "Participation Certificate",
+      tag: "Participation",
     },
     {
       title: "OpenAI Academy x NxtWave Regional Buildathon",
       subtitle: "Maharashtra Region Buildathon",
-      tag: "Participation Certificate",
+      tag: "Participation",
     },
     {
       title: "OpenAI Academy x NxtWave Buildathon",
       subtitle: "Gen AI Workshop Completion Certificate",
-      tag: "Completion Certificate",
+      tag: "Completion",
     },
   ];
 
   return (
-    <div
-      className="relative min-h-screen bg-black text-white tracking-[-0.02em] selection:bg-[#e8702a]/40 selection:text-white"
-      style={{ fontFamily: "'Inter', sans-serif" }}
-    >
-      {/* PERSISTENT FIXED FULL-VIEWPORT BACKGROUND */}
+    <div className="relative min-h-svh overflow-x-clip bg-[#0d0a08] text-[#f4eee7] font-sans selection:bg-[#e06a26]/35 selection:text-[#f4eee7]">
+      {/* Persistent Fixed Full-Viewport Background */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Layer 1: Base Image (z-10) with Ken Burns Zoom */}
         <div
-          className="absolute inset-0 bg-center bg-cover bg-no-repeat z-10 hero-zoom will-change-transform"
+          className="absolute inset-0 bg-center bg-cover bg-no-repeat z-10 hero-zoom"
           style={{ backgroundImage: `url(${BG_IMAGE_1})` }}
         />
-
-        {/* Layer 2: Reveal Canvas Layer (z-30) */}
         <RevealLayer image={BG_IMAGE_2} />
+        <div className="absolute inset-0 z-40 bg-grain opacity-[0.03] pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[36svh] z-40 eased-scrim-top" />
+        <div className="absolute inset-x-0 bottom-0 h-[38svh] z-40 eased-scrim-bottom" />
       </div>
 
-      {/* Navigation (Fixed Top z-100) */}
-      <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between p-4 sm:p-5 bg-black/80 backdrop-blur-md border-b border-white/10">
-        {/* Left Brand */}
-        <a href="#hero" className="flex items-center gap-3 group">
-          <svg className="w-[26px] h-[26px]" viewBox="0 0 256 256" fill="#ffffff">
+      {/* Navigation */}
+      <nav
+        aria-label="Primary"
+        className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between gap-4 px-5 sm:px-8 py-4 bg-[#0d0a08]/75 backdrop-blur-md border-b border-[#f4eee7]/[0.07]"
+      >
+        <a
+          href="#hero"
+          className="flex items-center gap-2.5 group whitespace-nowrap shrink-0"
+        >
+          <svg
+            className="w-5 h-5 shrink-0"
+            viewBox="0 0 256 256"
+            fill="#f4eee7"
+            aria-hidden="true"
+          >
             <path d="M 256 256 L 128 256 L 0 128 L 128 128 Z M 256 128 L 128 128 L 0 0 L 128 0 Z" />
           </svg>
-          <span className="text-white text-2xl font-playfair italic group-hover:text-[#e8702a] transition-colors">
-            My Vault
+          <span className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#f4eee7] group-hover:text-[#e06a26] transition-colors">
+            Amolika Saha
           </span>
         </a>
 
-        {/* Center Pill Nav Links */}
-        <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-3 py-1.5 items-center gap-1">
-          <a
-            href="#hero"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            About
-          </a>
-          <a
-            href="#skills"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            Skills
-          </a>
-          <a
-            href="#projects"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            Projects
-          </a>
-          <a
-            href="#live-demos"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            Live Demos
-          </a>
-          <a
-            href="#achievements"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            Achievements
-          </a>
-          <a
-            href="#leadership"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            Leadership
-          </a>
-          <a
-            href="#resume"
-            className="text-white/80 hover:bg-white/20 hover:text-white transition-colors px-3.5 py-1 rounded-full text-xs font-medium"
-          >
-            Resume
-          </a>
+        <div className="hidden lg:flex items-center gap-6">
+          {navItems.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="type-caption hover:text-[#f4eee7] transition-colors whitespace-nowrap shrink-0"
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
 
-        {/* Right Desktop CTA */}
         <a
           href="#resume"
-          className="hidden md:block bg-[#e8702a] hover:bg-[#d2611f] text-white text-xs font-semibold px-5 py-2 rounded-full transition-colors shadow-sm"
+          className="hidden lg:inline-flex items-center justify-center bg-[#e06a26] hover:bg-[#c85b1d] text-[#f4eee7] text-[0.8125rem] font-medium leading-none px-4 py-2.5 rounded-full transition-colors whitespace-nowrap shrink-0"
         >
           Contact
         </a>
 
-        {/* Mobile menu toggle */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle Navigation Menu"
-          className="md:hidden text-white p-2 hover:bg-white/10 rounded-lg"
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          className="lg:hidden text-[#f4eee7] p-2 hover:bg-[#f4eee7]/10 rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile / Tablet Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-x-0 top-16 z-[99] bg-black/95 backdrop-blur-lg p-6 space-y-3 text-white md:hidden border-b border-white/10">
-          <div className="flex flex-col gap-2 font-medium text-sm">
-            <a href="#hero" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">About</a>
-            <a href="#skills" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">Skills</a>
-            <a href="#projects" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">Projects</a>
-            <a href="#live-demos" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">Live Demos</a>
-            <a href="#achievements" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">Achievements</a>
-            <a href="#leadership" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">Leadership</a>
-            <a href="#resume" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 hover:text-[#e8702a]">Resume</a>
+        <div className="fixed inset-x-0 top-[61px] z-[99] bg-[#120d0a]/96 backdrop-blur-md px-5 py-5 lg:hidden border-b border-[#f4eee7]/[0.08]">
+          <div className="flex flex-col gap-1">
+            {navItems.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-lg text-[0.9375rem] font-medium text-[#e4d9ce] hover:bg-[#f4eee7]/[0.06] hover:text-[#f4eee7] transition-colors whitespace-nowrap"
+              >
+                {item.label}
+              </a>
+            ))}
+            <a
+              href="#resume"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-3 inline-flex items-center justify-center bg-[#e06a26] hover:bg-[#c85b1d] text-[#f4eee7] text-[0.8125rem] font-medium px-5 py-3 rounded-full transition-colors whitespace-nowrap"
+            >
+              Contact
+            </a>
           </div>
         </div>
       )}
 
-      {/* Hero Section */}
-      <section id="hero" className="relative z-10 w-full overflow-hidden h-screen" style={{ height: "100dvh" }}>
-        {/* Layer 3: Heading & Centered Subtext (z-50) */}
-        <div className="absolute top-[12%] sm:top-[14%] left-0 right-0 flex flex-col items-center text-center px-5 pointer-events-none z-50 space-y-4">
-          <h1 className="text-white leading-[0.95]">
+      {/* Hero Section — minimal, clean, svh height */}
+      <section
+        id="hero"
+        className="relative z-10 w-full h-[100svh] flex items-center justify-center px-5 sm:px-8 overflow-hidden"
+      >
+        <div className="flex flex-col items-center text-center pointer-events-none z-50">
+          <h1 className="text-[#f4eee7] leading-[1.02]">
             <span
-              className="block font-playfair italic font-normal text-5xl sm:text-7xl md:text-8xl hero-anim hero-reveal"
-              style={{ letterSpacing: "-0.05em", animationDelay: "0.25s" }}
+              className="block font-playfair italic font-normal text-[clamp(2.75rem,6.5vw,5.25rem)] tracking-[-0.025em] hero-anim hero-reveal text-[#f4eee7]/92"
+              style={{ animationDelay: "0.2s" }}
             >
               Hello. I&apos;m
             </span>
             <span
-              className="block font-normal text-5xl sm:text-7xl md:text-8xl -mt-1 hero-anim hero-reveal"
-              style={{ letterSpacing: "-0.08em", animationDelay: "0.42s" }}
+              className="block font-sans font-semibold text-[clamp(2.85rem,7vw,5.75rem)] tracking-[-0.04em] mt-1 hero-anim hero-reveal"
+              style={{ animationDelay: "0.35s" }}
             >
               Amolika Saha.
             </span>
-            <span
-              className="block font-normal text-xl sm:text-2xl md:text-3xl mt-3 hero-anim hero-reveal"
-              style={{ letterSpacing: "-0.03em", animationDelay: "0.58s" }}
-            >
-              AI systems engineer in the making.
-            </span>
           </h1>
-
-          <p
-            className="text-sm text-white/80 leading-relaxed max-w-[620px] mx-auto hero-anim hero-fade text-center pt-1"
-            style={{ animationDelay: "0.72s" }}
-          >
-            Third-year AIML engineering student building RAG pipelines, agentic AI systems, and full-stack AI products — from a fake-news detector with 85% accuracy to a conversational pharmacy platform with OCR and safety checks built in.
-          </p>
-        </div>
-
-        {/* Layer 5: Bottom-Right Block (z-50) */}
-        <div
-          className="absolute bottom-10 sm:bottom-24 left-5 right-5 sm:left-auto sm:right-10 md:right-14 max-w-full sm:max-w-[260px] flex flex-col items-start gap-4 sm:gap-5 z-50 hero-anim hero-fade"
-          style={{ animationDelay: "0.85s" }}
-        >
-          <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-            Four systems built end to end — from data pipeline to interface. See the live demos, or explore the code on GitHub.
-          </p>
-
-          <a
-            href="#projects"
-            className="bg-[#e8702a] hover:bg-[#d2611f] text-white text-sm font-medium px-7 py-3 rounded-full transition-all hover:scale-[1.03] active:scale-95 hover:shadow-lg hover:shadow-[#e8702a]/30 inline-block"
-          >
-            Explore Projects
-          </a>
         </div>
       </section>
 
-      {/* SECTION 1: SKILLS (#skills) */}
-      <section id="skills" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 max-w-6xl mx-auto space-y-16">
-        <div className="space-y-3 p-6 sm:p-8 rounded-3xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#e8702a]" />
-            <span className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              01 // Technical Stack
-            </span>
-          </div>
-          <h2 className="font-playfair italic text-4xl sm:text-5xl font-normal text-white">
-            What I build with
-          </h2>
-        </div>
+      {/* Content Container — uniform vertical rhythm & typography */}
+      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pb-20 space-y-24 sm:space-y-32">
+        {/* SECTION 1: SKILLS */}
+        <section id="skills" className="scroll-mt-24 space-y-8">
+          <header className="space-y-2.5">
+            <p className="type-label">Technical Stack</p>
+            <h2 className="type-heading">What I build with</h2>
+          </header>
 
-        {/* Node/Graph Visual */}
-        <div className="p-8 sm:p-10 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 space-y-8 relative overflow-hidden shadow-2xl">
-          <div className="flex flex-col items-center justify-center space-y-6">
-            {/* Root Node */}
-            <div className="px-6 py-2.5 rounded-full bg-[#e8702a] text-white font-mono font-bold text-sm shadow-lg shadow-[#e8702a]/20 border border-[#e8702a]">
-              AI Core
-            </div>
-
-            {/* Connecting lines & Branches */}
-            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-              {/* Branch 1 */}
-              <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3 hover:border-[#e8702a]/50 transition-colors">
-                <div className="font-mono text-xs text-[#e8702a] font-semibold uppercase">
-                  RAG / LLMs
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {["LangChain", "ChromaDB", "Ollama"].map((t) => (
-                    <span
-                      key={t}
-                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-white/10 text-white/90"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Branch 2 */}
-              <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3 hover:border-[#e8702a]/50 transition-colors">
-                <div className="font-mono text-xs text-[#e8702a] font-semibold uppercase">
-                  Agentic AI
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {["Gemini API", "Ollama", "FastAPI"].map((t) => (
-                    <span
-                      key={t}
-                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-white/10 text-white/90"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Branch 3 */}
-              <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3 hover:border-[#e8702a]/50 transition-colors">
-                <div className="font-mono text-xs text-[#e8702a] font-semibold uppercase">
-                  Deep Learning & Web
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {["Next.js", "Python", "FastAPI"].map((t) => (
-                    <span
-                      key={t}
-                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-white/10 text-white/90"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3 Tag Groups */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
-          {/* Languages */}
-          <div className="space-y-4 p-6 sm:p-7 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 shadow-2xl">
-            <h3 className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              Languages
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {["Python", "NumPy", "Pandas", "Java", "C++ (basics)"].map((tag) => (
-                <span
-                  key={tag}
-                  className="font-mono text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/90 hover:border-[#e8702a] hover:text-[#e8702a] transition-all"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Frameworks & Tools */}
-          <div className="space-y-4 p-6 sm:p-7 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 shadow-2xl">
-            <h3 className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              Frameworks & Tools
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {["Next.js", "Firebase Genkit", "Tailwind CSS", "Git"].map((tag) => (
-                <span
-                  key={tag}
-                  className="font-mono text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/90 hover:border-[#e8702a] hover:text-[#e8702a] transition-all"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Currently exploring */}
-          <div className="space-y-4 p-6 sm:p-7 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 shadow-2xl">
-            <h3 className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              Currently Exploring
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {["Agentic AI", "Deep learning", "LLM applications"].map((tag) => (
-                <span
-                  key={tag}
-                  className="font-mono text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/90 hover:border-[#e8702a] hover:text-[#e8702a] transition-all"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2: PROJECTS (#projects) */}
-      <section id="projects" className="relative z-10 py-28 sm:py-32 px-5 sm:px-8 max-w-6xl mx-auto space-y-12">
-        <div className="space-y-3 p-6 sm:p-8 rounded-3xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#e8702a]" />
-            <span className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              02 // Featured Work
-            </span>
-          </div>
-          <h2 className="font-playfair italic text-4xl sm:text-5xl font-normal text-white">
-            Projects, not assignments
-          </h2>
-        </div>
-
-        {/* Single folder — centered, contained block */}
-        <div className="relative z-10 w-full flex justify-center items-center py-6 sm:py-10">
-          <ProjectFolder
-            color="#e8702a"
-            size={1.3}
-            projects={[
-              {
-                name: "Fake News Detector",
-                description:
-                  "RAG + vector similarity search, 85% accuracy on 2,000 articles, fully offline (Llama 3.2, ChromaDB).",
-                status: "live",
-                githubUrl:
-                  "https://github.com/Amolika123/Rag_Based_Fake_News_Detector",
-              },
-              {
-                name: "Agentic Pharmacy System",
-                description:
-                  "Conversational medicine ordering with OCR prescription reading and backend safety validation. FastAPI, React.",
-                status: "live",
-                githubUrl:
-                  "https://github.com/Amolika123/Agentic-AI-Pharmacy-System",
-                demoUrl:
-                  "https://agentic-ai-pharmacy-system.vercel.app/",
-              },
-              {
-                name: "NutrInspect",
-                description:
-                  "Food photo → nutrition analysis and healthier alternatives across 10+ categories. Next.js, Gemini API.",
-                status: "live",
-                githubUrl: "https://github.com/Amolika123/NutrInspect",
-                demoUrl: "https://nutr-inspect.vercel.app/",
-              },
-              {
-                name: "Student Project Tracker",
-                description:
-                  "CRUD app tracking students and their ongoing project work. Flask, MySQL, Python.",
-                status: "in-progress",
-                githubUrl:
-                  "https://github.com/Amolika123/student_project_tracker",
-              },
-            ]}
-          />
-        </div>
-
-        {/* NESTED LIVE DEMOS BLOCK (#live-demos) */}
-        <div id="live-demos" className="pt-12 p-8 sm:p-10 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 space-y-8 shadow-2xl">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#e8702a] animate-pulse" />
-              <span className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-                Live Deployments
-              </span>
-            </div>
-            <h3 className="font-playfair italic text-3xl sm:text-4xl text-white">
-              Live Demos
-            </h3>
-            <p className="text-sm text-white/80 max-w-xl">
-              Click below to launch the live web applications directly in your browser.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Demo 1: Agentic Pharmacy System */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/15 hover:border-[#e8702a]/50 transition-all flex flex-col justify-between space-y-6 shadow-xl">
+          {/* Compact Core Architecture Summary */}
+          <div className="surface-panel rounded-2xl p-6 sm:p-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="font-bold text-lg text-white flex items-center gap-2.5">
-                    <Pill className="w-5 h-5 text-[#e8702a]" />
-                    Agentic AI Pharmacy System
-                  </span>
-                  <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#e8702a]/20 text-[#e8702a] border border-[#e8702a]/30 font-semibold shrink-0">
-                    Live
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                  Conversational medicine ordering with OCR prescription reading, drug interaction safety checks, and full-stack AI logic.
+                <h3 className="type-subheading">RAG &amp; LLMs</h3>
+                <p className="type-body">
+                  Retrieval pipelines, embeddings, semantic search, and local inference with LangChain, ChromaDB, and Ollama.
                 </p>
               </div>
-
-              <a
-                href="https://agentic-ai-pharmacy-system.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-4 px-6 rounded-xl bg-[#e8702a] hover:bg-[#d2611f] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-[#e8702a]/30"
-              >
-                <span>↗ Launch Live App</span>
-              </a>
-            </div>
-
-            {/* Demo 2: NutrInspect */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/15 hover:border-[#e8702a]/50 transition-all flex flex-col justify-between space-y-6 shadow-xl">
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="font-bold text-lg text-white flex items-center gap-2.5">
-                    <Utensils className="w-5 h-5 text-[#e8702a]" />
-                    NutrInspect
-                  </span>
-                  <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#e8702a]/20 text-[#e8702a] border border-[#e8702a]/30 font-semibold shrink-0">
-                    Live
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                  AI meal photo scanner delivering automated nutritional breakdowns, macronutrient analysis, and healthier food alternatives.
+                <h3 className="type-subheading">Agentic &amp; Applied AI</h3>
+                <p className="type-body">
+                  Conversational workflows, OCR ingestion, backend validation, and multimodal apps with Gemini API and FastAPI.
                 </p>
               </div>
-
-              <a
-                href="https://nutr-inspect.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-4 px-6 rounded-xl bg-[#e8702a] hover:bg-[#d2611f] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-[#e8702a]/30"
-              >
-                <span>↗ Launch Live App</span>
-              </a>
+              <div className="space-y-3">
+                <h3 className="type-subheading">ML &amp; Geospatial</h3>
+                <p className="type-body">
+                  Predictive modelling, feature engineering, and remote sensing pipelines using Python, Scikit-learn, and Earth Engine.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* SECTION 3: ACHIEVEMENTS (#achievements) */}
-      <section id="achievements" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 max-w-6xl mx-auto space-y-16">
-        <div className="space-y-3 p-6 sm:p-8 rounded-3xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#e8702a]" />
-            <span className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              03 // Recognition
-            </span>
-          </div>
-          <h2 className="font-playfair italic text-4xl sm:text-5xl font-normal text-white">
-            Certifications and competitions
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {achievements.map((ach) => (
-            <div
-              key={ach.title}
-              className="p-7 sm:p-8 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 hover:border-[#e8702a]/50 transition-all flex flex-col justify-between space-y-4 shadow-2xl"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <h3 className="font-bold text-lg text-white">{ach.title}</h3>
-                  <p className="text-sm text-white/80">{ach.subtitle}</p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-[#e8702a]/15 border border-[#e8702a]/30 shrink-0">
-                  <Award className="w-5 h-5 text-[#e8702a]" />
+          {/* 3 Uniform Skill Tag Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {skillGroups.map((group) => (
+              <div
+                key={group.title}
+                className="surface-panel surface-panel-interactive rounded-2xl p-6 sm:p-7 space-y-5"
+              >
+                <h3 className="type-subheading">{group.title}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((tag) => (
+                    <span key={tag} className="pill-tag">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </div>
-
-              <span className="font-mono text-xs text-[#e8702a] pt-3 border-t border-white/10 inline-block">
-                {ach.tag}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 4: LEADERSHIP (#leadership) */}
-      <section id="leadership" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 max-w-6xl mx-auto space-y-16">
-        <div className="space-y-3 p-6 sm:p-8 rounded-3xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#e8702a]" />
-            <span className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              04 // Initiative & Impact
-            </span>
+            ))}
           </div>
-          <h2 className="font-playfair italic text-4xl sm:text-5xl font-normal text-white">
-            Leadership and experience
-          </h2>
-        </div>
+        </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {leadership.map((lead) => (
-            <div
-              key={lead.role}
-              className="p-7 sm:p-8 rounded-3xl bg-black/85 backdrop-blur-xl border border-white/15 hover:border-[#e8702a]/50 transition-all flex flex-col justify-between space-y-6 shadow-2xl"
-            >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
-                  <div className="p-2.5 rounded-xl bg-[#e8702a]/15 border border-[#e8702a]/30 shrink-0">
-                    <Briefcase className="w-5 h-5 text-[#e8702a]" />
+        {/* SECTION 2: PROJECTS */}
+        <section id="projects" className="scroll-mt-24 space-y-8">
+          <header id="live-demos" className="scroll-mt-24 space-y-2.5">
+            <p className="type-label">Featured Work</p>
+            <h2 className="type-heading">Projects</h2>
+          </header>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {projects.map((proj) => {
+              const Icon = proj.icon;
+              return (
+                <div
+                  key={proj.title}
+                  className="surface-panel surface-panel-interactive rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="type-subheading flex items-center gap-2.5">
+                        <Icon className="w-4 h-4 text-[#b0a193] shrink-0" aria-hidden="true" />
+                        {proj.title}
+                      </h3>
+                      <span
+                        className={`text-[0.8125rem] font-medium px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 ${
+                          proj.badgeLive
+                            ? "bg-[#e06a26]/15 text-[#f2b48a]"
+                            : "bg-[#f4eee7]/[0.06] text-[#c4b7aa]"
+                        }`}
+                      >
+                        {proj.badge}
+                      </span>
+                    </div>
+                    <p className="type-body">{proj.description}</p>
                   </div>
-                  <span className="font-mono text-xs text-[#e8702a] px-3 py-1 rounded-full bg-[#e8702a]/10 border border-[#e8702a]/30 font-semibold">
+
+                  {proj.demoUrl ? (
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={proj.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#e06a26] hover:bg-[#c85b1d] text-[#f4eee7] text-[0.8125rem] font-semibold transition-colors whitespace-nowrap"
+                      >
+                        <span>Launch Live App</span>
+                        <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      </a>
+                      <a
+                        href={proj.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#e06a26] hover:bg-[#c85b1d] text-[#f4eee7] text-[0.8125rem] font-semibold transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <span>GitHub</span>
+                        <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    </div>
+                  ) : (
+                    <a
+                      href={proj.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#e06a26] hover:bg-[#c85b1d] text-[#f4eee7] text-[0.8125rem] font-semibold transition-colors whitespace-nowrap"
+                    >
+                      <span>View on GitHub</span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* SECTION 3: ACHIEVEMENTS */}
+        <section id="achievements" className="scroll-mt-24 space-y-8">
+          <header className="space-y-2.5">
+            <p className="type-label">Recognition</p>
+            <h2 className="type-heading">Certifications and competitions</h2>
+          </header>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {achievements.map((ach) => (
+              <div
+                key={ach.title}
+                className="surface-panel surface-panel-interactive rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <h3 className="type-subheading">{ach.title}</h3>
+                    <p className="type-body">{ach.subtitle}</p>
+                  </div>
+                  <Award className="w-4 h-4 text-[#9c8d7f] shrink-0 mt-1" aria-hidden="true" />
+                </div>
+                <span className="type-caption w-fit">{ach.tag}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 4: LEADERSHIP */}
+        <section id="leadership" className="scroll-mt-24 space-y-8">
+          <header className="space-y-2.5">
+            <p className="type-label">Initiative &amp; Impact</p>
+            <h2 className="type-heading">Leadership and experience</h2>
+          </header>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {leadership.map((lead) => (
+              <div
+                key={lead.role}
+                className="surface-panel surface-panel-interactive rounded-2xl p-6 sm:p-7 flex flex-col gap-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <Briefcase className="w-4 h-4 text-[#9c8d7f] shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-[0.8125rem] text-[#9c8d7f] whitespace-nowrap">
                     {lead.period}
                   </span>
                 </div>
+                <div className="space-y-2">
+                  <h3 className="type-subheading">{lead.role}</h3>
+                  <p className="type-body">{lead.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-                <h3 className="font-bold text-lg text-white leading-snug">{lead.role}</h3>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">{lead.description}</p>
+        {/* SECTION 5: RESUME */}
+        <section id="resume" className="scroll-mt-24 space-y-8">
+          <header className="space-y-2.5">
+            <p className="type-label">Curriculum Vitae</p>
+            <h2 className="type-heading">Resume</h2>
+          </header>
+
+          <div className="surface-panel rounded-2xl p-7 sm:p-10 space-y-10">
+            {/* Resume Header */}
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="text-[1.5rem] font-semibold tracking-[-0.025em] text-[#f4eee7]">
+                    Amolika Saha
+                  </h3>
+                  <span className="font-mono text-[0.8125rem] font-medium px-2.5 py-1 rounded-full bg-[#e06a26]/15 text-[#f2b48a] whitespace-nowrap">
+                    GPA 9.10 / 10.0
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.875rem] text-[#c4b7aa]">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <MapPin className="w-4 h-4 text-[#9c8d7f] shrink-0" aria-hidden="true" />
+                    Pune, Maharashtra, India
+                  </span>
+                  <a
+                    href="tel:+919921607551"
+                    className="inline-flex items-center gap-1.5 font-mono text-[0.8125rem] hover:text-[#f4eee7] transition-colors whitespace-nowrap"
+                  >
+                    <Phone className="w-4 h-4 text-[#9c8d7f] shrink-0" aria-hidden="true" />
+                    +91-9921607551
+                  </a>
+                  <a
+                    href="mailto:amolikasaha03@gmail.com"
+                    className="inline-flex items-center gap-1.5 hover:text-[#f4eee7] transition-colors whitespace-nowrap"
+                  >
+                    <Mail className="w-4 h-4 text-[#9c8d7f] shrink-0" aria-hidden="true" />
+                    amolikasaha03@gmail.com
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 no-print">
+                <a
+                  href="https://github.com/Amolika123"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-tag inline-flex items-center gap-2"
+                >
+                  GitHub
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/amolika-saha-11191133a/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-tag inline-flex items-center gap-2"
+                >
+                  LinkedIn
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="/Amolika_Saha_Resume.pdf"
+                  download="Amolika_Saha_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#e06a26] hover:bg-[#c85b1d] text-[#f4eee7] text-[0.8125rem] font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Download PDF
+                </a>
+                <a
+                  href="/Amolika_Saha_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-tag inline-flex items-center gap-2"
+                >
+                  <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  View PDF
+                </a>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* SECTION 5: RESUME (#resume) */}
-      <section id="resume" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 max-w-6xl mx-auto space-y-12">
-        <div className="space-y-3 p-6 sm:p-8 rounded-3xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#e8702a]" />
-            <span className="font-mono text-xs text-[#e8702a] uppercase tracking-wider">
-              05 // Documentation
-            </span>
-          </div>
-          <h2 className="font-playfair italic text-4xl sm:text-5xl font-normal text-white">
-            Resume
-          </h2>
-        </div>
-
-        {/* Printable Detailed Resume Document Card */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-black/90 backdrop-blur-xl border border-white/15 space-y-10 shadow-2xl text-white">
-          {/* Header Summary & Contact Info */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/15">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-3xl font-bold text-white tracking-tight">Amolika Saha</h3>
-                <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#e8702a]/20 text-[#e8702a] border border-[#e8702a]/40 font-semibold">
-                  GPA: 9.10 / 10.0
-                </span>
-              </div>
-              <p className="text-sm text-white/80 font-medium flex flex-wrap items-center gap-4">
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-[#e8702a]" />
-                  Pune, Maharashtra, India
-                </span>
-                <a href="mailto:amolikasaha03@gmail.com" className="flex items-center gap-1.5 text-white/80 hover:text-[#e8702a] transition-colors">
-                  <Mail className="w-4 h-4 text-[#e8702a]" />
-                  amolikasaha03@gmail.com
-                </a>
+            {/* Summary */}
+            <div className="space-y-2.5">
+              <h4 className="type-meta-heading">Summary</h4>
+              <p className="type-body max-w-3xl">
+                Third-year B.E. Artificial Intelligence and Machine Learning student with a strong foundation in machine learning, deep learning, and Python-based AI development. Hands-on experience in image-derived data analysis, ML pipeline development, feature extraction, predictive modelling, and AI-powered healthcare applications. Interested in research at the intersection of computer vision, medical image analysis, and AI-assisted healthcare, with a focus on developing intelligent systems for real-world clinical applications.
               </p>
             </div>
 
-            {/* Quick Action Links */}
-            <div className="flex flex-wrap items-center gap-3 no-print">
-              <a
-                href="https://github.com/Amolika123"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold flex items-center gap-2 transition-all"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                </svg>
-                GitHub
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/amolika-saha-11191133a/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold flex items-center gap-2 transition-all"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.25V10.9H6.46M7.86 6.64a1.63 1.63 0 1 0 0 3.26 1.63 1.63 0 0 0 0-3.26z"/>
-                </svg>
-                LinkedIn
-              </a>
-
-              <a
-                href="/Amolika_Saha_Resume.pdf"
-                download="Amolika_Saha_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-full bg-[#e8702a] hover:bg-[#d2611f] text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-[#e8702a]/20"
-              >
-                <Download className="w-4 h-4" />
-                Download PDF
-              </a>
-
-              <a
-                href="/Amolika_Saha_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold flex items-center gap-2 transition-all"
-              >
-                <Printer className="w-4 h-4" />
-                View / Print Official Resume
-              </a>
-            </div>
-          </div>
-
-          {/* Professional Summary */}
-          <div className="space-y-3">
-            <h4 className="font-mono text-xs text-[#e8702a] uppercase tracking-wider font-semibold">
-              // Summary
-            </h4>
-            <p className="text-sm text-white/90 leading-relaxed max-w-4xl">
-              Third-year B.E. AIML student with hands-on experience building AI Agents and developing AI-powered applications using LLMs, RAG pipelines, and full-stack frameworks. Proven ability to collect, preprocess, and analyze data through project work. Actively researching agentic AI and ML systems, eager to contribute to real-world model development and collaborative AI solutions.
-            </p>
-          </div>
-
-          {/* Grid Layout: Education & Leadership */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
-            {/* Education */}
-            <div className="space-y-4 p-6 rounded-2xl bg-white/[0.03] border border-white/10">
-              <h4 className="font-bold text-base text-white flex items-center gap-2.5 border-b border-white/10 pb-3">
-                <GraduationCap className="w-5 h-5 text-[#e8702a]" />
-                Education
-              </h4>
-              <div className="space-y-4">
-                {education.map((edu) => (
-                  <div key={edu.institution} className="space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h5 className="font-semibold text-sm text-white">{edu.institution}</h5>
-                      <span className="font-mono text-[11px] text-white/60 shrink-0">{edu.period}</span>
+            {/* Education & Leadership — clean open columns (no nested box clutter) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 pt-2">
+              <div className="space-y-5">
+                <h4 className="type-meta-heading flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-[#9c8d7f] shrink-0" aria-hidden="true" />
+                  Education
+                </h4>
+                <div className="space-y-5">
+                  {education.map((edu) => (
+                    <div key={edu.institution} className="space-y-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <h5 className="text-[0.9375rem] font-semibold text-[#f4eee7]">
+                          {edu.institution}
+                        </h5>
+                        <span className="font-mono text-[0.8125rem] text-[#9c8d7f] whitespace-nowrap shrink-0">
+                          {edu.period}
+                        </span>
+                      </div>
+                      <p className="type-body">{edu.degree}</p>
+                      <p className="font-mono text-[0.8125rem] text-[#e8a87c] font-medium">
+                        {edu.score}
+                      </p>
                     </div>
-                    <p className="text-xs text-white/80 italic">{edu.degree}</p>
-                    <p className="text-xs font-mono text-[#e8702a] font-semibold">{edu.score}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Leadership & Roles */}
-            <div className="space-y-4 p-6 rounded-2xl bg-white/[0.03] border border-white/10">
-              <h4 className="font-bold text-base text-white flex items-center gap-2.5 border-b border-white/10 pb-3">
-                <Briefcase className="w-5 h-5 text-[#e8702a]" />
-                Leadership & Experience
-              </h4>
-              <div className="space-y-4">
-                {leadership.map((lead) => (
-                  <div key={lead.role} className="space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h5 className="font-semibold text-sm text-white">{lead.role}</h5>
-                      <span className="font-mono text-[11px] text-white/60 shrink-0">{lead.period}</span>
+              <div className="space-y-5">
+                <h4 className="type-meta-heading flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-[#9c8d7f] shrink-0" aria-hidden="true" />
+                  Leadership &amp; Experience
+                </h4>
+                <div className="space-y-5">
+                  {leadership.map((lead) => (
+                    <div key={lead.role} className="space-y-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <h5 className="text-[0.9375rem] font-semibold text-[#f4eee7]">
+                          {lead.role}
+                        </h5>
+                        <span className="font-mono text-[0.8125rem] text-[#9c8d7f] whitespace-nowrap shrink-0">
+                          {lead.period}
+                        </span>
+                      </div>
+                      <p className="type-body">{lead.description}</p>
                     </div>
-                    <p className="text-xs text-white/80 leading-relaxed">{lead.description}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Footer */}
-        <div className="pt-12 text-center text-xs font-mono text-white/50 space-y-1">
-          <p>© {new Date().getFullYear()} My Vault — Amolika Saha</p>
-          <p>Built with Next.js, React 18, TypeScript & Tailwind CSS</p>
-        </div>
-      </section>
+        <footer className="pt-8 text-center text-[0.8125rem] text-[#9c8d7f] space-y-1">
+          <p>© {new Date().getFullYear()} Amolika Saha</p>
+          <p>Built with Next.js 16, React 19, TypeScript &amp; Tailwind CSS</p>
+        </footer>
+      </div>
     </div>
   );
 }
